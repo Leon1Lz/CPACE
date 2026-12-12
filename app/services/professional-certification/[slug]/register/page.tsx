@@ -206,17 +206,29 @@ function SearchableSelect({
     }
   }, [])
 
+  const primaryOthersOption = useMemo(
+    () => options.find(opt => /^\*?\*?others?\b/i.test(opt.trim())) || null,
+    [options]
+  )
+
+  const orderedOptions = useMemo(() => {
+    const othersOpts = options.filter(opt => /^\*?\*?others?\b/i.test(opt.trim()))
+    if (othersOpts.length === 0) return options
+    const rest = options.filter(opt => !/^\*?\*?others?\b/i.test(opt.trim()))
+    return [...othersOpts, ...rest]
+  }, [options])
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return options.slice(0, 120)
-    return options.filter(opt => opt.toLowerCase().includes(q)).slice(0, 120)
-  }, [options, query])
+    if (!q) return orderedOptions.slice(0, 120)
+    return orderedOptions.filter(opt => opt.toLowerCase().includes(q)).slice(0, 120)
+  }, [orderedOptions, query])
 
   const totalMatches = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return options.length
-    return options.filter(opt => opt.toLowerCase().includes(q)).length
-  }, [options, query])
+    if (!q) return orderedOptions.length
+    return orderedOptions.filter(opt => opt.toLowerCase().includes(q)).length
+  }, [orderedOptions, query])
 
   return (
     <div ref={containerRef} className="relative">
@@ -315,12 +327,28 @@ function SearchableSelect({
             </div>
             <div className="max-h-[46dvh] sm:max-h-64 overflow-y-auto overscroll-contain py-1">
               {filtered.length === 0 ? (
-                <div className="px-4 py-6 text-center text-xs text-slate-500">
-                  No matching school found. Select <strong>Others</strong> if listed or enter your school in the &ldquo;Others&rdquo; field below.
+                <div className="px-4 py-6 text-center text-xs text-slate-500 space-y-3">
+                  <p>
+                    No matching school found. Select <strong>Others</strong> below and type your school name in the &ldquo;Others&rdquo; field.
+                  </p>
+                  {primaryOthersOption && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange(primaryOthersOption)
+                        setOpen(false)
+                        setQuery("")
+                      }}
+                      className={`inline-flex items-center justify-center rounded-xl px-4 py-2 text-xs font-bold border transition-colors ${theme.selectedOption}`}
+                    >
+                      Select &ldquo;{primaryOthersOption}&rdquo;
+                    </button>
+                  )}
                 </div>
               ) : (
                 filtered.map(opt => {
                   const selected = value === opt
+                  const isOthersRow = /^\*?\*?others?\b/i.test(opt.trim())
                   return (
                     <button
                       key={opt}
@@ -330,10 +358,14 @@ function SearchableSelect({
                         setOpen(false)
                         setQuery("")
                       }}
-                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 sm:py-2 text-left text-sm transition-colors ${
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 sm:py-2.5 text-left text-sm transition-colors ${
+                        isOthersRow ? "border-b border-slate-100 font-semibold " : ""
+                      }${
                         selected
                           ? theme.selectedOption
-                          : "text-slate-700 hover:bg-slate-50 active:bg-slate-100"
+                          : isOthersRow
+                            ? "bg-amber-50/50 text-slate-900 hover:bg-amber-50"
+                            : "text-slate-700 hover:bg-slate-50 active:bg-slate-100"
                       }`}
                     >
                       <span className="leading-snug">{opt}</span>
@@ -355,6 +387,7 @@ function SearchableSelect({
 function inferMobileInputProps(title: string): {
   inputMode?: "tel" | "numeric" | "text"
   autoComplete?: string
+  placeholder?: string
 } {
   const t = title.toLowerCase()
   if (t.includes("mobile") || t.includes("phone")) {
@@ -370,7 +403,13 @@ function inferMobileInputProps(title: string): {
     return { autoComplete: "family-name" }
   }
   if (t.includes("middle name")) {
-    return { autoComplete: "additional-name" }
+    return {
+      autoComplete: "additional-name",
+      placeholder: "Leave blank if N/A",
+    }
+  }
+  if (t === "suffix" || t.includes("suffix")) {
+    return { placeholder: "Leave blank if N/A" }
   }
   if (t.includes("name of company")) {
     return { autoComplete: "organization" }
