@@ -214,6 +214,20 @@ export function sanitizeGoogleFormRichHtml(
 
   html = normalizeDisplayTrademarks(html)
 
+  // Convert double newlines inside a <p> block (e.g. LLL description) into proper paragraph splits
+  html = html.replace(/\r?\n\s*\r?\n/g, "</p><p>")
+
+  // Move trailing <br /> out of <strong>...<br /></strong> and collapse triple/double breaks after headings
+  html = html.replace(/<br \/>\s*<\/strong>/gi, "</strong><br />")
+  html = html.replace(/<\/strong>\s*(?:<br \/>\s*){2,}/gi, "</strong><br />")
+
+  // Strip empty inline formatting tags (e.g. <strong></strong>)
+  let prevInline = ""
+  while (prevInline !== html) {
+    prevInline = html
+    html = html.replace(/<(strong|em|u)>\s*<\/\1>/gi, "")
+  }
+
   // Wrap plain text without <p> blocks in <p>...</p>
   if (!/<p>/i.test(html)) {
     html = `<p>${html}</p>`
@@ -225,7 +239,14 @@ export function sanitizeGoogleFormRichHtml(
     .replace(/<p>\s*(?:<br \/>\s*)*<\/p>/gi, "")
     .trim()
 
-  return linkifyOutsideAnchors(html) || null
+  const linked = linkifyOutsideAnchors(html)
+  // Format ™ proportionally so CHMS™ matches the rest of the site typography
+  const withFormattedTm = linked.replace(
+    /™/g,
+    '<span style="font-size:0.75em;position:relative;top:-0.18em">™</span>'
+  )
+
+  return withFormattedTm || null
 }
 
 function linkifyOutsideAnchors(html: string): string {

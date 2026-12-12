@@ -904,13 +904,13 @@ export default function CertificationRegistrationFormPage({
                 <div className="p-6 sm:p-10 space-y-7">
                   {/* Section Heading & Formatted Program Overview */}
                   {activeSection && (
-                    <div className="border-b border-slate-100 pb-6 space-y-4">
-                      <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                    <div className="border-b border-slate-200/80 pb-6 space-y-4">
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                         {formatTrademarkText(normalizeDisplayHeading(activeSection.title))}
                       </h2>
                       {activeSection.descriptionHtml ? (
                         <div
-                          className={`rounded-2xl bg-slate-50/80 border border-slate-200/80 p-5 sm:p-6 space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed [&_p]:leading-relaxed [&_strong]:font-bold [&_strong]:text-slate-900 [&_b]:font-bold [&_b]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_a]:font-semibold [&_a]:underline ${
+                          className={`space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed [&_p]:leading-relaxed [&_strong]:font-bold [&_strong]:text-slate-900 [&_b]:font-bold [&_b]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_a]:font-semibold [&_a]:underline ${
                             course.gradient.includes("orange")
                               ? "[&_a]:text-orange-700"
                               : course.gradient.includes("blue")
@@ -924,11 +924,11 @@ export default function CertificationRegistrationFormPage({
                           }}
                         />
                       ) : activeSection.description ? (
-                        <div className="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-5 sm:p-6 text-sm sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-line">
+                        <div className="text-sm sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-line">
                           {activeSection.description}
                         </div>
                       ) : null}
-                      <p className="text-xs text-slate-500 pt-1">
+                      <p className="text-xs font-medium text-slate-500 pt-2">
                         Fields marked with <span className="text-rose-600 font-bold">*</span> are required.
                       </p>
                     </div>
