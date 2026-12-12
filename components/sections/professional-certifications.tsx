@@ -228,8 +228,12 @@ export function ProfessionalCertifications() {
             </p>
           </div>
 
-          {/* Category Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5" role="tablist" aria-label="Filter certification programs by category">
+          {/* Category Filter Tabs (horizontally swipeable on mobile) */}
+          <div
+            className="flex max-sm:flex-nowrap sm:flex-wrap items-center sm:justify-center gap-2 sm:gap-2.5 max-sm:overflow-x-auto max-sm:-mx-4 max-sm:px-4 max-sm:pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="tablist"
+            aria-label="Filter certification programs by category"
+          >
             {categories.map(category => {
               const active = selectedCategory === category
               return (
@@ -239,7 +243,7 @@ export function ProfessionalCertifications() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(category)}
-                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                  className={`inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     active
                       ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/20"
                       : "bg-white border border-gray-200 text-gray-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800"
@@ -251,11 +255,11 @@ export function ProfessionalCertifications() {
               )
             })}
             {isAdmin && (
-              <Link href="/dashboard/programs">
+              <Link href="/dashboard/programs" className="shrink-0">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-xs px-4 py-2"
+                  className="rounded-full border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-xs px-4 py-2 whitespace-nowrap"
                 >
                   <Pencil className="w-3.5 h-3.5 mr-1.5" />
                   Manage Programs
@@ -265,11 +269,11 @@ export function ProfessionalCertifications() {
           </div>
 
           {/* Certification Cards */}
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             {filteredCourses.map(cert => (
               <div
                 key={cert.slug}
-                className="group relative bg-white rounded-3xl shadow-lg border border-gray-100/80 overflow-hidden hover:shadow-2xl transition-all duration-300"
+                className="group relative bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100/80 overflow-hidden hover:shadow-2xl transition-all duration-300"
               >
                 {!cert.badgeImage && (
                   <div
@@ -282,18 +286,18 @@ export function ProfessionalCertifications() {
                   {/* Left: Badge Logo (only rendered when a badge image exists) */}
                   {cert.badgeImage && (
                     <div
-                      className={`lg:col-span-3 bg-gradient-to-br ${cert.gradient} p-8 lg:p-10 flex flex-col items-center justify-center text-center text-white space-y-4`}
+                      className={`lg:col-span-3 bg-gradient-to-br ${cert.gradient} p-6 sm:p-8 lg:p-10 flex flex-col items-center justify-center text-center text-white space-y-4`}
                     >
                       <Link
                         href={`/services/professional-certification/${cert.slug}`}
-                        className="relative w-40 h-40 lg:w-48 lg:h-48 group-hover:scale-110 transition-transform duration-300 drop-shadow-lg block"
+                        className="relative w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 group-hover:scale-110 transition-transform duration-300 drop-shadow-lg block"
                       >
                         <Image
                           src={cert.badgeImage}
                           alt={`${cert.acronym} Badge`}
                           fill
                           className="object-contain"
-                          sizes="(max-width: 1024px) 160px, 192px"
+                          sizes="(max-width: 640px) 128px, (max-width: 1024px) 160px, 192px"
                         />
                       </Link>
                     </div>
@@ -303,9 +307,9 @@ export function ProfessionalCertifications() {
                   <div
                     className={`${
                       cert.badgeImage
-                        ? "lg:col-span-9 p-8 lg:p-10"
-                        : "lg:col-span-12 p-8 pl-10 lg:p-10 lg:pl-12"
-                    } space-y-6`}
+                        ? "lg:col-span-9 p-5 sm:p-8 lg:p-10"
+                        : "lg:col-span-12 p-5 pl-7 sm:p-8 sm:pl-10 lg:p-10 lg:pl-12"
+                    } space-y-5 sm:space-y-6`}
                   >
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -348,11 +352,14 @@ export function ProfessionalCertifications() {
                       ))}
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <Link href={`/services/professional-certification/${cert.slug}`}>
+                    {/* Actions (full-width stacked buttons on mobile) */}
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2">
+                      <Link
+                        href={`/services/professional-certification/${cert.slug}`}
+                        className="w-full sm:w-auto"
+                      >
                         <Button
-                          className={`bg-gradient-to-r ${cert.gradient} hover:opacity-90 text-white font-semibold px-6 py-2.5 shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105`}
+                          className={`w-full sm:w-auto bg-gradient-to-r ${cert.gradient} hover:opacity-90 text-white font-semibold px-6 min-h-11 shadow-md hover:shadow-lg transition-all duration-300 sm:transform sm:hover:scale-105`}
                         >
                           Inquire About {formatTrademarkText(cert.acronym)}
                           <ArrowRight className="ml-2 w-4 h-4" />
@@ -361,13 +368,14 @@ export function ProfessionalCertifications() {
 
                       <Link
                         href={cert.registerUrl}
+                        className="w-full sm:w-auto"
                         {...(cert.registerUrl.startsWith("/")
                           ? {}
                           : { target: "_blank", rel: "noopener noreferrer" })}
                       >
                         <Button
                           variant="outline"
-                          className={`${cert.lightBorder} ${cert.lightText} ${LIGHT_BG_HOVER_CLASSES[cert.lightBg] || "hover:bg-emerald-50"} font-semibold px-6 py-2.5 transition-all duration-200`}
+                          className={`w-full sm:w-auto ${cert.lightBorder} ${cert.lightText} ${LIGHT_BG_HOVER_CLASSES[cert.lightBg] || "hover:bg-emerald-50"} font-semibold px-6 min-h-11 transition-all duration-200`}
                         >
                           Register Online
                         </Button>

@@ -842,19 +842,19 @@ function ManageProgramsContent() {
 
       {/* Create / Edit Modal */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-200 bg-slate-50/70">
-            <DialogTitle className="text-xl font-black text-slate-900">
+        <DialogContent className="w-[calc(100vw-1rem)] sm:max-w-4xl max-h-[92dvh] flex flex-col p-0 overflow-hidden">
+          <DialogHeader className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3.5 sm:pb-4 border-b border-slate-200 bg-slate-50/70">
+            <DialogTitle className="text-lg sm:text-xl font-black text-slate-900 pr-6">
               {editingId
                 ? `Edit Program — ${form.fullName || form.acronym}`
                 : "Add New Certification Program"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-xs sm:text-sm">
               Customize the program details, pricing, assessment format, exam coverage topics, eligibility categories, and FAQs.
             </DialogDescription>
 
-            {/* Section Tabs */}
-            <div className="flex flex-wrap gap-1.5 pt-3">
+            {/* Section Tabs (swipeable on mobile) */}
+            <div className="flex max-sm:flex-nowrap sm:flex-wrap gap-1.5 pt-3 max-sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {[
                 { id: "general", label: "1. Identity & Badge", icon: Award },
                 { id: "enrollment", label: "2. Pricing, Links & Highlights", icon: Mail },
@@ -868,7 +868,7 @@ function ManageProgramsContent() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                       isActive
                         ? "bg-emerald-700 text-white shadow-sm"
                         : "bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 hover:text-emerald-800"
@@ -882,7 +882,7 @@ function ManageProgramsContent() {
             </div>
           </DialogHeader>
 
-          <form onSubmit={handleSave} className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+          <form onSubmit={handleSave} className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-6">
             {error && (
               <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-700">
                 {error}

@@ -190,7 +190,7 @@ function SearchableSelect({
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    function handleOutside(e: MouseEvent) {
+    function handleOutside(e: MouseEvent | TouchEvent) {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
@@ -199,7 +199,11 @@ function SearchableSelect({
       }
     }
     document.addEventListener("mousedown", handleOutside)
-    return () => document.removeEventListener("mousedown", handleOutside)
+    document.addEventListener("touchstart", handleOutside, { passive: true })
+    return () => {
+      document.removeEventListener("mousedown", handleOutside)
+      document.removeEventListener("touchstart", handleOutside)
+    }
   }, [])
 
   const filtered = useMemo(() => {
@@ -219,7 +223,7 @@ function SearchableSelect({
       <button
         type="button"
         onClick={() => setOpen(prev => !prev)}
-        className={`w-full flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm text-left transition-all ${
+        className={`w-full min-h-12 sm:min-h-11 flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-base sm:text-sm text-left transition-all ${
           open ? theme.focusRing : "border-slate-200 hover:border-slate-300"
         }`}
       >
@@ -249,10 +253,10 @@ function SearchableSelect({
                   setQuery("")
                 }
               }}
-              className="p-0.5 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-600"
+              className="p-1 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-600"
               title="Clear selection"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </span>
           )}
           <ChevronDown
@@ -264,65 +268,117 @@ function SearchableSelect({
       </button>
 
       {open && (
-        <div className="absolute z-40 mt-1.5 w-full rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
-          <div className="p-2.5 border-b border-slate-100 bg-slate-50/70">
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
-                autoFocus
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder={`Type to search ${options.length.toLocaleString()} schools/universities...`}
-                className="pl-9 h-9 bg-white rounded-xl text-sm"
-              />
+        <>
+          {/* Mobile Backdrop */}
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="sm:hidden fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-[1px]"
+          />
+
+          <div className="max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:z-50 sm:absolute sm:z-40 sm:mt-1.5 sm:w-full rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+            <div className="flex sm:hidden items-center justify-between px-3.5 pt-3 pb-1">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                Select School / University
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="p-1 rounded-lg text-slate-500 hover:bg-slate-100"
+                aria-label="Close school picker"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1.5 px-1">
-              {query.trim()
-                ? `Found ${totalMatches.toLocaleString()} matching school${
-                    totalMatches === 1 ? "" : "s"
-                  }`
-                : `Showing top ${Math.min(
-                    120,
-                    options.length
-                  )} of ${options.length.toLocaleString()} — type your school name to filter`}
-            </p>
-          </div>
-          <div className="max-h-64 overflow-y-auto py-1">
-            {filtered.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-slate-500">
-                No matching school found. Select <strong>Others</strong> if listed or enter your school in the &ldquo;Others&rdquo; field below.
+
+            <div className="p-2.5 border-b border-slate-100 bg-slate-50/70">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Input
+                  autoFocus
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder={`Search ${options.length.toLocaleString()} schools...`}
+                  className="pl-9 h-11 sm:h-9 bg-white rounded-xl text-base sm:text-sm"
+                />
               </div>
-            ) : (
-              filtered.map(opt => {
-                const selected = value === opt
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => {
-                      onChange(opt)
-                      setOpen(false)
-                      setQuery("")
-                    }}
-                    className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-left text-sm transition-colors ${
-                      selected
-                        ? theme.selectedOption
-                        : "text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span className="leading-snug">{opt}</span>
-                    {selected && (
-                      <Check className={`w-4 h-4 shrink-0 ${theme.iconText}`} />
-                    )}
-                  </button>
-                )
-              })
-            )}
+              <p className="text-[11px] text-slate-400 mt-1.5 px-1">
+                {query.trim()
+                  ? `Found ${totalMatches.toLocaleString()} matching school${
+                      totalMatches === 1 ? "" : "s"
+                    }`
+                  : `Showing top ${Math.min(
+                      120,
+                      options.length
+                    )} of ${options.length.toLocaleString()} — type your school name to filter`}
+              </p>
+            </div>
+            <div className="max-h-[46dvh] sm:max-h-64 overflow-y-auto overscroll-contain py-1">
+              {filtered.length === 0 ? (
+                <div className="px-4 py-6 text-center text-xs text-slate-500">
+                  No matching school found. Select <strong>Others</strong> if listed or enter your school in the &ldquo;Others&rdquo; field below.
+                </div>
+              ) : (
+                filtered.map(opt => {
+                  const selected = value === opt
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => {
+                        onChange(opt)
+                        setOpen(false)
+                        setQuery("")
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-3 sm:py-2 text-left text-sm transition-colors ${
+                        selected
+                          ? theme.selectedOption
+                          : "text-slate-700 hover:bg-slate-50 active:bg-slate-100"
+                      }`}
+                    >
+                      <span className="leading-snug">{opt}</span>
+                      {selected && (
+                        <Check className={`w-4 h-4 shrink-0 ${theme.iconText}`} />
+                      )}
+                    </button>
+                  )
+                })
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   )
+}
+
+function inferMobileInputProps(title: string): {
+  inputMode?: "tel" | "numeric" | "text"
+  autoComplete?: string
+} {
+  const t = title.toLowerCase()
+  if (t.includes("mobile") || t.includes("phone")) {
+    return { inputMode: "tel", autoComplete: "tel" }
+  }
+  if (t.includes("year graduated")) {
+    return { inputMode: "numeric" }
+  }
+  if (t.includes("first name")) {
+    return { autoComplete: "given-name" }
+  }
+  if (t.includes("last name")) {
+    return { autoComplete: "family-name" }
+  }
+  if (t.includes("middle name")) {
+    return { autoComplete: "additional-name" }
+  }
+  if (t.includes("name of company")) {
+    return { autoComplete: "organization" }
+  }
+  if (t.includes("position/designation")) {
+    return { autoComplete: "organization-title" }
+  }
+  return {}
 }
 
 function isCandidateHalfWidth(item: GoogleFormFieldItem): boolean {
@@ -625,30 +681,32 @@ export default function CertificationRegistrationFormPage({
         <Header />
 
         {/* Sticky Navigation Bar */}
-        <div className="bg-white border-b border-slate-200/80 sticky top-18 z-30">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-18 z-30">
+          <div className="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
             <Link
               href={`/services/professional-certification/${course.slug}`}
-              className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 transition-colors ${theme.navHover}`}
+              className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 transition-colors min-w-0 ${theme.navHover}`}
             >
-              <ArrowLeft className="w-4 h-4" />
-              Back to{" "}
-              {course.acronym === "LLL"
-                ? "Labor Law Lecture"
-                : formatTrademarkText(course.acronym)}{" "}
-              Program Overview
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <span className="truncate">
+                Back to{" "}
+                {course.acronym === "LLL"
+                  ? "Labor Law Lecture"
+                  : formatTrademarkText(course.acronym)}
+                <span className="hidden sm:inline"> Program Overview</span>
+              </span>
             </Link>
 
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <ShieldCheck className={`w-4 h-4 ${theme.iconText}`} />
-              RA 10173 Data Privacy Protected
+            <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-slate-500 shrink-0">
+              <ShieldCheck className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${theme.iconText}`} />
+              <span className="hidden xs:inline sm:inline">RA 10173 Protected</span>
             </span>
           </div>
         </div>
 
         {/* Registration Hero Banner */}
         <section
-          className={`relative py-12 lg:py-16 bg-gradient-to-br ${theme.heroBg} text-white overflow-hidden`}
+          className={`relative py-8 sm:py-12 lg:py-16 bg-gradient-to-br ${theme.heroBg} text-white overflow-hidden`}
         >
           <div
             className={`absolute top-6 left-10 w-56 h-56 ${theme.orb1} rounded-full blur-3xl pointer-events-none`}
@@ -662,9 +720,9 @@ export default function CertificationRegistrationFormPage({
               course.badgeImage ? "max-w-5xl" : "max-w-4xl"
             } mx-auto px-4 sm:px-6 lg:px-8`}
           >
-            <div className="flex flex-col md:flex-row items-center gap-8">
+            <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8">
               {course.badgeImage && (
-                <div className="relative w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-4 shadow-xl flex items-center justify-center shrink-0">
+                <div className="relative w-24 h-24 sm:w-36 sm:h-36 rounded-2xl sm:rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-3 sm:p-4 shadow-xl flex items-center justify-center shrink-0">
                   <div className="relative w-full h-full">
                     <Image
                       src={course.badgeImage}
@@ -672,7 +730,7 @@ export default function CertificationRegistrationFormPage({
                       fill
                       priority
                       className="object-contain drop-shadow-xl"
-                      sizes="144px"
+                      sizes="(max-width: 640px) 96px, 144px"
                     />
                   </div>
                 </div>
@@ -747,10 +805,10 @@ export default function CertificationRegistrationFormPage({
         </section>
 
         {/* Main Connected Form Container */}
-        <section className="py-10 sm:py-14" ref={formCardRef}>
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <section className="py-6 sm:py-12 scroll-mt-32" ref={formCardRef}>
+          <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
             {loadingSchema ? (
-              <div className="bg-white rounded-3xl shadow-xl border border-slate-200/90 p-16 flex flex-col items-center justify-center gap-3 text-slate-500">
+              <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/90 p-12 sm:p-16 flex flex-col items-center justify-center gap-3 text-slate-500">
                 <Loader2 className={`w-8 h-8 animate-spin ${theme.iconText}`} />
                 <p className="text-sm font-semibold text-slate-700">
                   Preparing official{" "}
@@ -798,12 +856,12 @@ export default function CertificationRegistrationFormPage({
                   </h2>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-6 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 sm:p-6 text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]">
                   {formatTrademarkText(normalizeDisplayHeading(submittedConfirmation))}
                 </div>
 
                 <div
-                  className={`rounded-2xl p-5 border text-sm space-y-1.5 ${theme.nextStepsBox}`}
+                  className={`rounded-2xl p-4 sm:p-5 border text-sm space-y-1.5 break-words [overflow-wrap:anywhere] ${theme.nextStepsBox}`}
                 >
                   <p className="font-bold">
                     Next Step — Documentary Requirements &amp; Payment Proof
@@ -822,10 +880,13 @@ export default function CertificationRegistrationFormPage({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <Link href={`/services/professional-certification/${course.slug}`}>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2">
+                  <Link
+                    href={`/services/professional-certification/${course.slug}`}
+                    className="w-full sm:w-auto"
+                  >
                     <Button
-                      className={`bg-gradient-to-r ${course.gradient} text-white font-bold px-6 py-5 rounded-xl`}
+                      className={`w-full sm:w-auto bg-gradient-to-r ${course.gradient} text-white font-bold px-6 min-h-12 rounded-xl`}
                     >
                       Back to{" "}
                       {course.acronym === "LLL"
@@ -843,7 +904,7 @@ export default function CertificationRegistrationFormPage({
                       setEmailAddress("")
                       setCurrentStep(0)
                     }}
-                    className="rounded-xl px-6 py-5 font-semibold"
+                    className="w-full sm:w-auto rounded-xl px-6 min-h-12 font-semibold"
                   >
                     Submit Another Registration
                   </Button>
@@ -853,26 +914,30 @@ export default function CertificationRegistrationFormPage({
               /* ── Active Multi-Step Form ── */
               <form
                 onSubmit={handleSubmit}
-                className="bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden"
+                className="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden"
               >
                 {/* Step Indicator Header */}
                 {sections.length > 1 && (
-                  <div className="bg-slate-50/90 border-b border-slate-200/80 px-6 sm:px-8 py-4">
-                    <div className="flex items-center justify-between gap-4">
+                  <div className="bg-slate-50/90 border-b border-slate-200/80 px-4 sm:px-8 py-3.5 sm:py-4 space-y-3">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                       {sections.map((sec, idx) => {
                         const isDone = idx < currentStep
                         const isCurrent = idx === currentStep
                         const stepLabel =
+                          idx === 0
+                            ? "Email & Data Privacy"
+                            : "Applicant & Schedule"
+                        const stepLabelDesktop =
                           idx === 0
                             ? "Email & Data Privacy Consent"
                             : "Applicant & Schedule Details"
                         return (
                           <div
                             key={sec.index}
-                            className="flex items-center gap-2.5 flex-1"
+                            className="flex items-center gap-2 sm:gap-2.5 min-w-0"
                           >
                             <div
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 transition-colors ${
+                              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 transition-colors ${
                                 isCurrent
                                   ? theme.stepCurrent
                                   : isDone
@@ -883,34 +948,43 @@ export default function CertificationRegistrationFormPage({
                               {isDone ? <Check className="w-3.5 h-3.5" /> : idx + 1}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">
                                 Step {idx + 1} of {sections.length}
                               </p>
                               <p
-                                className={`text-xs sm:text-sm font-bold truncate ${
+                                className={`text-xs sm:text-sm font-bold leading-snug ${
                                   isCurrent ? "text-slate-900" : "text-slate-500"
                                 }`}
                               >
-                                {stepLabel}
+                                <span className="sm:hidden">{stepLabel}</span>
+                                <span className="hidden sm:inline">{stepLabelDesktop}</span>
                               </p>
                             </div>
                           </div>
                         )
                       })}
                     </div>
+                    <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                      <div
+                        className={`h-full bg-gradient-to-r ${course.gradient} transition-all duration-300`}
+                        style={{
+                          width: `${((currentStep + 1) / sections.length) * 100}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                 )}
 
-                <div className="p-6 sm:p-10 space-y-7">
+                <div className="p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-7">
                   {/* Section Heading & Formatted Program Overview */}
                   {activeSection && (
-                    <div className="border-b border-slate-200/80 pb-6 space-y-4">
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    <div className="border-b border-slate-200/80 pb-5 sm:pb-6 space-y-3.5 sm:space-y-4">
+                      <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
                         {formatTrademarkText(normalizeDisplayHeading(activeSection.title))}
                       </h2>
                       {activeSection.descriptionHtml ? (
                         <div
-                          className={`space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed [&_p]:leading-relaxed [&_strong]:font-bold [&_strong]:text-slate-900 [&_b]:font-bold [&_b]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_a]:font-semibold [&_a]:underline ${
+                          className={`space-y-3 text-[13.5px] sm:text-[15px] text-slate-700 leading-relaxed break-words [overflow-wrap:anywhere] [&_p]:leading-relaxed [&_strong]:font-bold [&_strong]:text-slate-900 [&_b]:font-bold [&_b]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_a]:font-semibold [&_a]:underline ${
                             course.gradient.includes("orange")
                               ? "[&_a]:text-orange-700"
                               : course.gradient.includes("blue")
@@ -924,11 +998,11 @@ export default function CertificationRegistrationFormPage({
                           }}
                         />
                       ) : activeSection.description ? (
-                        <div className="text-sm sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-line">
+                        <div className="text-[13.5px] sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]">
                           {activeSection.description}
                         </div>
                       ) : null}
-                      <p className="text-xs font-medium text-slate-500 pt-2">
+                      <p className="text-xs font-medium text-slate-500 pt-1">
                         Fields marked with <span className="text-rose-600 font-bold">*</span> are required.
                       </p>
                     </div>
@@ -954,11 +1028,13 @@ export default function CertificationRegistrationFormPage({
                       <Input
                         id="applicant-email"
                         type="email"
+                        inputMode="email"
+                        autoComplete="email"
                         required
                         placeholder="name@example.com"
                         value={emailAddress}
                         onChange={e => setEmailAddress(e.target.value)}
-                        className="h-11 rounded-xl"
+                        className="h-12 sm:h-11 rounded-xl text-base sm:text-sm"
                       />
                       <p className="text-xs text-slate-500">
                         Your official registration confirmation and payment instructions will be sent to this email address.
@@ -968,7 +1044,7 @@ export default function CertificationRegistrationFormPage({
 
                   {/* Dynamic Section Fields */}
                   {activeSection && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
                       {activeSection.items.map(item => {
                         const colClass = colSpans[item.id] || "sm:col-span-2"
 
@@ -976,9 +1052,9 @@ export default function CertificationRegistrationFormPage({
                           return (
                             <div
                               key={item.id}
-                              className="sm:col-span-2 rounded-2xl bg-slate-50 border border-slate-200/80 p-5 sm:p-6 space-y-2.5"
+                              className="sm:col-span-2 rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-6 space-y-2.5 break-words [overflow-wrap:anywhere]"
                             >
-                              <div className="flex items-center gap-2 text-slate-900 font-bold text-base">
+                              <div className="flex items-center gap-2 text-slate-900 font-bold text-sm sm:text-base">
                                 <ShieldCheck className={`w-5 h-5 shrink-0 ${theme.iconText}`} />
                                 <h3>{item.title}</h3>
                               </div>
@@ -1006,9 +1082,10 @@ export default function CertificationRegistrationFormPage({
                           const isAddress = item.title
                             .toLowerCase()
                             .includes("complete address")
+                          const mobileProps = inferMobileInputProps(item.title)
                           return (
-                            <div key={item.id} className={colClass + " space-y-1.5"}>
-                              <label className="block text-sm font-bold text-slate-800">
+                            <div key={item.id} className={colClass + " space-y-1.5 min-w-0"}>
+                              <label className="block text-sm font-bold text-slate-800 leading-snug">
                                 {item.title}{" "}
                                 {item.required && <span className="text-rose-600">*</span>}
                               </label>
@@ -1017,7 +1094,8 @@ export default function CertificationRegistrationFormPage({
                               )}
                               {isAddress ? (
                                 <Textarea
-                                  rows={2}
+                                  rows={3}
+                                  autoComplete="street-address"
                                   value={typeof currentVal === "string" ? currentVal : ""}
                                   onChange={e =>
                                     setAnswers(prev => ({
@@ -1026,10 +1104,11 @@ export default function CertificationRegistrationFormPage({
                                     }))
                                   }
                                   placeholder="House/Unit No., Street, Subdivision, Barangay, City/Municipality, Province"
-                                  className="rounded-xl"
+                                  className="rounded-xl text-base sm:text-sm"
                                 />
                               ) : (
                                 <Input
+                                  {...mobileProps}
                                   value={typeof currentVal === "string" ? currentVal : ""}
                                   onChange={e =>
                                     setAnswers(prev => ({
@@ -1037,7 +1116,7 @@ export default function CertificationRegistrationFormPage({
                                       [entryId]: e.target.value,
                                     }))
                                   }
-                                  className="h-11 rounded-xl"
+                                  className="h-12 sm:h-11 rounded-xl text-base sm:text-sm"
                                 />
                               )}
                             </div>
@@ -1046,8 +1125,8 @@ export default function CertificationRegistrationFormPage({
 
                         if (item.type === "paragraph") {
                           return (
-                            <div key={item.id} className="sm:col-span-2 space-y-1.5">
-                              <label className="block text-sm font-bold text-slate-800">
+                            <div key={item.id} className="sm:col-span-2 space-y-1.5 min-w-0">
+                              <label className="block text-sm font-bold text-slate-800 leading-snug">
                                 {item.title}{" "}
                                 {item.required && <span className="text-rose-600">*</span>}
                               </label>
@@ -1063,7 +1142,7 @@ export default function CertificationRegistrationFormPage({
                                     [entryId]: e.target.value,
                                   }))
                                 }
-                                className="rounded-xl"
+                                className="rounded-xl text-base sm:text-sm"
                               />
                             </div>
                           )
@@ -1073,8 +1152,8 @@ export default function CertificationRegistrationFormPage({
                           const opts = item.options || []
                           const strVal = typeof currentVal === "string" ? currentVal : ""
                           return (
-                            <div key={item.id} className={colClass + " space-y-1.5"}>
-                              <label className="block text-sm font-bold text-slate-800">
+                            <div key={item.id} className={colClass + " space-y-1.5 min-w-0"}>
+                              <label className="block text-sm font-bold text-slate-800 leading-snug">
                                 {item.title}{" "}
                                 {item.required && <span className="text-rose-600">*</span>}
                               </label>
@@ -1097,7 +1176,7 @@ export default function CertificationRegistrationFormPage({
                                       [entryId]: e.target.value,
                                     }))
                                   }
-                                  className="w-full h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400/20"
+                                  className="w-full h-12 sm:h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400/20"
                                 >
                                   <option value="">Select {item.title.toLowerCase()}...</option>
                                   {opts.map(opt => (
@@ -1115,8 +1194,8 @@ export default function CertificationRegistrationFormPage({
                           const opts = item.options || []
                           const selectedList = Array.isArray(currentVal) ? currentVal : []
                           return (
-                            <div key={item.id} className="sm:col-span-2 space-y-3">
-                              <label className="block text-sm font-bold text-slate-800">
+                            <div key={item.id} className="sm:col-span-2 space-y-3 min-w-0">
+                              <label className="block text-sm font-bold text-slate-800 leading-snug">
                                 {item.title}{" "}
                                 {item.required && <span className="text-rose-600">*</span>}
                               </label>
@@ -1126,19 +1205,19 @@ export default function CertificationRegistrationFormPage({
                                   return (
                                     <label
                                       key={opt}
-                                      className={`flex items-start gap-3.5 p-4 rounded-2xl border cursor-pointer transition-all ${
+                                      className={`flex items-start gap-3 sm:gap-3.5 p-3.5 sm:p-4 rounded-2xl border cursor-pointer transition-all break-words [overflow-wrap:anywhere] ${
                                         checked
                                           ? theme.selectedCard
-                                          : "border-slate-200 bg-white hover:border-slate-300"
+                                          : "border-slate-200 bg-white hover:border-slate-300 active:bg-slate-50"
                                       }`}
                                     >
                                       <input
                                         type="checkbox"
                                         checked={checked}
                                         onChange={() => toggleCheckboxOption(entryId, opt)}
-                                        className={`mt-1 h-4 w-4 rounded border-slate-300 ${theme.inputAccent} shrink-0`}
+                                        className={`mt-0.5 sm:mt-1 h-5 w-5 sm:h-4 sm:w-4 rounded border-slate-300 ${theme.inputAccent} shrink-0`}
                                       />
-                                      <span className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                      <span className="text-[13px] sm:text-sm text-slate-700 leading-relaxed">
                                         {opt}
                                       </span>
                                     </label>
@@ -1153,7 +1232,7 @@ export default function CertificationRegistrationFormPage({
                           const opts = item.options || []
                           const strVal = typeof currentVal === "string" ? currentVal : ""
                           return (
-                            <div key={item.id} className="sm:col-span-2 space-y-3">
+                            <div key={item.id} className="sm:col-span-2 space-y-3 min-w-0">
                               <label className="block text-sm font-bold text-slate-800 leading-relaxed">
                                 {item.title}{" "}
                                 {item.required && <span className="text-rose-600">*</span>}
@@ -1164,10 +1243,10 @@ export default function CertificationRegistrationFormPage({
                                   return (
                                     <label
                                       key={opt}
-                                      className={`flex items-start gap-3.5 p-4 rounded-2xl border cursor-pointer transition-all ${
+                                      className={`flex items-start gap-3 sm:gap-3.5 p-3.5 sm:p-4 rounded-2xl border cursor-pointer transition-all break-words [overflow-wrap:anywhere] ${
                                         selected
                                           ? theme.selectedCard
-                                          : "border-slate-200 bg-white hover:border-slate-300"
+                                          : "border-slate-200 bg-white hover:border-slate-300 active:bg-slate-50"
                                       }`}
                                     >
                                       <input
@@ -1180,9 +1259,9 @@ export default function CertificationRegistrationFormPage({
                                             [entryId]: opt,
                                           }))
                                         }
-                                        className={`mt-1 h-4 w-4 ${theme.inputAccent} shrink-0`}
+                                        className={`mt-0.5 sm:mt-1 h-5 w-5 sm:h-4 sm:w-4 ${theme.inputAccent} shrink-0`}
                                       />
-                                      <span className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                                      <span className="text-[13px] sm:text-sm text-slate-700 leading-relaxed font-medium">
                                         {opt}
                                       </span>
                                     </label>
@@ -1198,47 +1277,47 @@ export default function CertificationRegistrationFormPage({
                     </div>
                   )}
 
-                  {/* Footer Actions */}
-                  <div className="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  {/* Footer Actions (Stacked thumb-friendly full-width buttons on mobile) */}
+                  <div className="pt-6 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                     {currentStep > 0 ? (
                       <Button
                         type="button"
                         variant="outline"
                         onClick={handlePrevStep}
                         disabled={submitting}
-                        className="rounded-xl px-5 py-5 font-semibold"
+                        className="w-full sm:w-auto rounded-xl px-5 min-h-12 font-semibold"
                       >
                         <ArrowLeft className="mr-2 w-4 h-4" />
                         Previous Step
                       </Button>
                     ) : (
-                      <div />
+                      <div className="hidden sm:block" />
                     )}
 
                     {currentStep < sections.length - 1 ? (
                       <Button
                         type="button"
                         onClick={handleNextStep}
-                        className={`bg-gradient-to-r ${course.gradient} hover:opacity-95 text-white font-bold px-8 py-5 rounded-xl shadow-md`}
+                        className={`w-full sm:w-auto bg-gradient-to-r ${course.gradient} hover:opacity-95 text-white font-bold px-6 sm:px-8 min-h-12 rounded-xl shadow-md text-sm sm:text-base`}
                       >
                         Continue to Registration Details
-                        <ArrowRight className="ml-2 w-4 h-4" />
+                        <ArrowRight className="ml-2 w-4 h-4 shrink-0" />
                       </Button>
                     ) : (
                       <Button
                         type="submit"
                         disabled={submitting}
-                        className={`bg-gradient-to-r ${course.gradient} hover:opacity-95 text-white font-bold px-8 py-5 rounded-xl shadow-lg`}
+                        className={`w-full sm:w-auto bg-gradient-to-r ${course.gradient} hover:opacity-95 text-white font-bold px-6 sm:px-8 min-h-12 rounded-xl shadow-lg text-sm sm:text-base`}
                       >
                         {submitting ? (
                           <>
-                            <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                            <Loader2 className="mr-2 w-4 h-4 animate-spin shrink-0" />
                             Submitting Registration…
                           </>
                         ) : (
                           <>
                             Submit Official Registration
-                            <CheckCircle2 className="ml-2 w-4 h-4" />
+                            <CheckCircle2 className="ml-2 w-4 h-4 shrink-0" />
                           </>
                         )}
                       </Button>

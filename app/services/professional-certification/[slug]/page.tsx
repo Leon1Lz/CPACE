@@ -133,24 +133,28 @@ export default function CertificationCourseDetailPage({
       <div>
         <Header />
 
-        {/* ── Program Switcher Bar ── */}
-        <div className="bg-white border-b border-slate-200/80 sticky top-18 z-30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        {/* ── Program Switcher Bar (Single-line swipeable strip on mobile) ── */}
+        <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-18 z-30">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-3">
             <Link
               href="/services#certifications"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-700 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-700 transition-colors shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
-              All Certifications
+              <span className="hidden sm:inline">All Certifications</span>
+              <span className="sm:hidden">All</span>
             </Link>
-            <div className="flex flex-wrap items-center gap-1.5" aria-label="Switch certification program">
+            <div
+              className="flex items-center gap-1.5 overflow-x-auto flex-nowrap sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5"
+              aria-label="Switch certification program"
+            >
               {allCourses.map(item => {
                 const isCurrent = item.slug === course.slug
                 return (
                   <Link
                     key={item.slug}
                     href={`/services/professional-certification/${item.slug}`}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                    className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                       isCurrent
                         ? "bg-emerald-700 text-white shadow-sm"
                         : "bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"
@@ -163,7 +167,7 @@ export default function CertificationCourseDetailPage({
               {isAdmin && (
                 <Link
                   href={`/dashboard/programs?edit=${course.slug}`}
-                  className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition-colors"
+                  className="ml-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition-colors"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   Edit Program
@@ -174,7 +178,7 @@ export default function CertificationCourseDetailPage({
         </div>
 
         {/* ── Hero Banner ── */}
-        <section className="relative py-16 lg:py-24 bg-gradient-to-br from-slate-950 via-gray-900 to-emerald-950 text-white overflow-hidden">
+        <section className="relative py-12 sm:py-16 lg:py-24 bg-gradient-to-br from-slate-950 via-gray-900 to-emerald-950 text-white overflow-hidden">
           <div className="absolute top-10 left-10 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-10 right-10 w-72 h-72 bg-teal-500/15 rounded-full blur-3xl pointer-events-none" />
 
@@ -237,19 +241,20 @@ export default function CertificationCourseDetailPage({
                 </p>
 
                 <div
-                  className={`flex flex-wrap items-center ${
+                  className={`flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center ${
                     course.badgeImage
-                      ? "justify-center lg:justify-start"
-                      : "justify-start"
-                  } gap-4 pt-2`}
+                      ? "sm:justify-center lg:justify-start"
+                      : "sm:justify-start"
+                  } gap-3 sm:gap-4 pt-2`}
                 >
                   <Link
                     href={course.registerUrl}
+                    className="w-full sm:w-auto"
                     {...(course.registerUrl.startsWith("/")
                       ? {}
                       : { target: "_blank", rel: "noopener noreferrer" })}
                   >
-                    <Button className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold px-8 py-6 rounded-xl shadow-xl shadow-emerald-950/50 text-base">
+                    <Button className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold px-8 py-6 rounded-xl shadow-xl shadow-emerald-950/50 text-base">
                       Register Here
                       <ArrowRight className="ml-2 w-5 h-5" />
                     </Button>
@@ -260,12 +265,13 @@ export default function CertificationCourseDetailPage({
                       href={course.brochureUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      className="w-full sm:w-auto"
                     >
                       <Button
                         variant="outline"
-                        className="border-2 border-white/30 bg-white/5 text-white hover:bg-white/15 hover:text-white font-semibold px-7 py-6 rounded-xl text-base"
+                        className="w-full sm:w-auto border-2 border-white/30 bg-white/5 text-white hover:bg-white/15 hover:text-white font-semibold px-6 sm:px-7 py-6 rounded-xl text-sm sm:text-base"
                       >
-                        <Download className="mr-2 w-4 h-4" />
+                        <Download className="mr-2 w-4 h-4 shrink-0" />
                         Download Brochure / Info Sheet
                       </Button>
                     </Link>
