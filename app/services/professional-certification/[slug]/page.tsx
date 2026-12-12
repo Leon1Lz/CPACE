@@ -180,29 +180,43 @@ export default function CertificationCourseDetailPage({
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              {/* Badge Column */}
-              <div className="lg:col-span-4 flex flex-col items-center">
-                <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 shadow-2xl flex items-center justify-center">
-                  <div className="relative w-44 h-44 sm:w-52 sm:h-52">
-                    <Image
-                      src={course.badgeImage}
-                      alt={`${course.fullName} ${course.parenthesizedAcronym} Badge`}
-                      fill
-                      priority
-                      className="object-contain drop-shadow-2xl"
-                      sizes="220px"
-                    />
+              {/* Badge Column (only shown when program has an official badge image) */}
+              {course.badgeImage && (
+                <div className="lg:col-span-4 flex flex-col items-center">
+                  <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-6 shadow-2xl flex items-center justify-center">
+                    <div className="relative w-44 h-44 sm:w-52 sm:h-52">
+                      <Image
+                        src={course.badgeImage}
+                        alt={`${course.fullName} ${course.parenthesizedAcronym} Badge`}
+                        fill
+                        priority
+                        className="object-contain drop-shadow-2xl"
+                        sizes="220px"
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">
+                    <ShieldCheck className="w-4 h-4" />
+                    CPACE Philippines Official Credential
                   </div>
                 </div>
-                <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">
-                  <ShieldCheck className="w-4 h-4" />
-                  CPACE Philippines Official Credential
-                </div>
-              </div>
+              )}
 
               {/* Hero Text & Actions */}
-              <div className="lg:col-span-8 space-y-6 text-center lg:text-left">
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+              <div
+                className={`${
+                  course.badgeImage
+                    ? "lg:col-span-8 text-center lg:text-left"
+                    : "lg:col-span-12 max-w-4xl text-left"
+                } space-y-6`}
+              >
+                <div
+                  className={`flex flex-wrap items-center ${
+                    course.badgeImage
+                      ? "justify-center lg:justify-start"
+                      : "justify-start"
+                  } gap-2.5`}
+                >
                   <span className="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">
                     {course.category}
                   </span>
@@ -222,11 +236,18 @@ export default function CertificationCourseDetailPage({
                   {formatTrademarkText(course.heroSubtitle)}
                 </p>
 
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                <div
+                  className={`flex flex-wrap items-center ${
+                    course.badgeImage
+                      ? "justify-center lg:justify-start"
+                      : "justify-start"
+                  } gap-4 pt-2`}
+                >
                   <Link
                     href={course.registerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...(course.registerUrl.startsWith("/")
+                      ? {}
+                      : { target: "_blank", rel: "noopener noreferrer" })}
                   >
                     <Button className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold px-8 py-6 rounded-xl shadow-xl shadow-emerald-950/50 text-base">
                       Register Here
@@ -471,8 +492,9 @@ export default function CertificationCourseDetailPage({
                 )}
                 <Link
                   href={course.registerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(course.registerUrl.startsWith("/")
+                    ? {}
+                    : { target: "_blank", rel: "noopener noreferrer" })}
                 >
                   <Button className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl px-7 py-5 shadow-lg">
                     Register Here
@@ -561,8 +583,9 @@ export default function CertificationCourseDetailPage({
               <div className="flex flex-col sm:flex-row gap-3 shrink-0">
                 <Link
                   href={course.registerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(course.registerUrl.startsWith("/")
+                    ? {}
+                    : { target: "_blank", rel: "noopener noreferrer" })}
                 >
                   <Button className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold px-7 py-5 rounded-xl shadow-md">
                     Register Online

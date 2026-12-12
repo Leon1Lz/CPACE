@@ -7,7 +7,22 @@ export type CertificationProgramRecord = CertificationCourse & {
   sortOrder?: number
 }
 
+const LEGACY_SHORT_REGISTER_URLS = new Set([
+  "https://bit.ly/cfmsbycpace",
+  "https://bit.ly/cmmsbycpace",
+  "https://bit.ly/comsbycpace",
+  "https://bit.ly/chmsbycpace",
+  "https://bit.ly/chraonlinereview",
+])
+
 export function mapProgramToCourse(record: any): CertificationProgramRecord {
+  const staticDefault = certificationCourses.find(c => c.slug === record.slug)
+  const rawRegisterUrl = String(record.registerUrl || "").trim()
+  const resolvedRegisterUrl =
+    !rawRegisterUrl || LEGACY_SHORT_REGISTER_URLS.has(rawRegisterUrl)
+      ? staticDefault?.registerUrl || `/services/professional-certification/${record.slug}/register`
+      : rawRegisterUrl
+
   return {
     id: record.id,
     slug: record.slug,
@@ -18,7 +33,7 @@ export function mapProgramToCourse(record: any): CertificationProgramRecord {
     category: record.category,
     shortDescription: record.shortDescription,
     heroSubtitle: record.heroSubtitle,
-    badgeImage: record.badgeImage,
+    badgeImage: typeof record.badgeImage === "string" ? record.badgeImage : "",
     gradient: record.gradient || "from-emerald-600 to-teal-700",
     lightBg: record.lightBg || "bg-emerald-50",
     lightText: record.lightText || "text-emerald-700",
@@ -40,7 +55,9 @@ export function mapProgramToCourse(record: any): CertificationProgramRecord {
     processSteps: Array.isArray(record.processSteps) ? record.processSteps : [],
     investment: record.investment || "",
     submissionEmail: record.submissionEmail || "info@cpaceph.com",
-    registerUrl: record.registerUrl || "https://bit.ly/cpaceprograms",
+    registerUrl: resolvedRegisterUrl,
+    embedFormUrl: staticDefault?.embedFormUrl,
+    externalFormUrl: staticDefault?.externalFormUrl,
     brochureUrl: record.brochureUrl || undefined,
     qualificationCategories: Array.isArray(record.qualificationCategories)
       ? record.qualificationCategories

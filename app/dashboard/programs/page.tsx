@@ -70,10 +70,38 @@ type EditableProgram = CertificationCourse & {
 
 const COLOR_THEMES = [
   {
-    label: "Emerald & Teal (Default)",
+    label: "Emerald & Teal (Finance / Default)",
     gradient: "from-emerald-600 to-teal-700",
     lightBg: "bg-emerald-50",
     lightText: "text-emerald-700",
+    lightBorder: "border-emerald-200",
+  },
+  {
+    label: "Orange & Amber (Hospitality)",
+    gradient: "from-orange-500 to-amber-600",
+    lightBg: "bg-orange-50",
+    lightText: "text-orange-700",
+    lightBorder: "border-orange-200",
+  },
+  {
+    label: "Blue & Cyan (Marketing)",
+    gradient: "from-blue-600 to-cyan-700",
+    lightBg: "bg-blue-50",
+    lightText: "text-blue-700",
+    lightBorder: "border-blue-200",
+  },
+  {
+    label: "Violet & Purple (Operations)",
+    gradient: "from-violet-600 to-purple-700",
+    lightBg: "bg-violet-50",
+    lightText: "text-violet-700",
+    lightBorder: "border-violet-200",
+  },
+  {
+    label: "Forest Emerald (HR & Labor Law)",
+    gradient: "from-emerald-700 to-green-900",
+    lightBg: "bg-emerald-50",
+    lightText: "text-emerald-800",
     lightBorder: "border-emerald-200",
   },
   {
@@ -395,6 +423,11 @@ function ManageProgramsContent() {
         passingMark: program.examFormat?.passingMark || "",
         validity: program.examFormat?.validity || "",
         authorization: program.examFormat?.authorization || "",
+        googleFormUrl:
+          program.examFormat?.googleFormUrl ||
+          program.embedFormUrl ||
+          program.externalFormUrl ||
+          "",
       },
       coverageTopics:
         Array.isArray(program.coverageTopics) && program.coverageTopics.length > 0
@@ -707,7 +740,9 @@ function ManageProgramsContent() {
                               className="object-contain w-full h-full"
                             />
                           ) : (
-                            <Award className="w-5 h-5 text-emerald-700" />
+                            <span className="text-xs font-black tracking-wide text-emerald-800">
+                              {program.acronym}
+                            </span>
                           )}
                         </div>
                         <div className="min-w-0">
@@ -1043,13 +1078,15 @@ function ManageProgramsContent() {
                           className="object-contain w-full h-full"
                         />
                       ) : (
-                        <Award className="w-8 h-8 text-emerald-700" />
+                        <span className="text-lg font-black tracking-wider text-emerald-800">
+                          {form.acronym || "TEXT"}
+                        </span>
                       )}
                     </div>
                     <div className="flex-1 space-y-2 w-full">
                       <div className="flex flex-wrap items-center gap-2">
                         <Input
-                          placeholder="/assets/badges/cfms-badge.png or https://..."
+                          placeholder="Leave blank for Text-Only display, or /assets/badges/..."
                           value={form.badgeImage}
                           onChange={e =>
                             setForm(prev => ({ ...prev, badgeImage: e.target.value }))
@@ -1070,9 +1107,20 @@ function ManageProgramsContent() {
                             onChange={e => handleBadgeUpload(e.target.files?.[0])}
                           />
                         </label>
+                        {form.badgeImage && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setForm(prev => ({ ...prev, badgeImage: "" }))}
+                            className="rounded-xl text-xs text-rose-600 border-rose-200 hover:bg-rose-50"
+                          >
+                            Remove Badge (Text Only)
+                          </Button>
+                        )}
                       </div>
                       <p className="text-[11px] text-slate-500">
-                        Upload a transparent PNG/WebP badge or paste an existing badge path (e.g. <code>/assets/badges/cfms-badge.png</code>).
+                        Upload a transparent PNG/WebP badge, paste a badge path, or leave blank for a text-only program display.
                       </p>
                     </div>
                   </div>
@@ -1186,12 +1234,28 @@ function ManageProgramsContent() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700">
-                      Registration Link (Register Here button) *
-                    </label>
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-bold text-slate-700">
+                        Registration Link (Register Here button) *
+                      </label>
+                      {form.slug && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm(prev => ({
+                              ...prev,
+                              registerUrl: `/services/professional-certification/${prev.slug}/register`,
+                            }))
+                          }
+                          className="text-[11px] font-bold text-emerald-700 hover:underline"
+                        >
+                          Use Custom /register Page
+                        </button>
+                      )}
+                    </div>
                     <Input
                       required
-                      placeholder="e.g. https://bit.ly/cfmsbycpace"
+                      placeholder="e.g. /services/professional-certification/cfms/register"
                       value={form.registerUrl}
                       onChange={e =>
                         setForm(prev => ({ ...prev, registerUrl: e.target.value }))
@@ -1214,6 +1278,29 @@ function ManageProgramsContent() {
                     />
                     <p className="text-[11px] text-slate-500 mt-1">
                       If left empty, the &ldquo;Download Brochure / Info Sheet&rdquo; buttons are automatically hidden.
+                    </p>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-bold text-slate-700">
+                      Connected Google Form URL (for Custom CPACE <code>/register</code> Page)
+                    </label>
+                    <Input
+                      placeholder="https://docs.google.com/forms/d/e/.../viewform or https://bit.ly/..."
+                      value={form.examFormat.googleFormUrl || ""}
+                      onChange={e =>
+                        setForm(prev => ({
+                          ...prev,
+                          examFormat: {
+                            ...prev.examFormat,
+                            googleFormUrl: e.target.value,
+                          },
+                        }))
+                      }
+                      className="mt-1"
+                    />
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      Paste a Google Form URL (or <code>bit.ly</code> / <code>forms.gle</code> link) to power the custom CPACE registration page at <code>/services/professional-certification/{form.slug || "slug"}/register</code>.
                     </p>
                   </div>
                 </div>

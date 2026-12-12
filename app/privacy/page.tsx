@@ -99,7 +99,7 @@ export default function PrivacyPolicyPage() {
               </div>
               <p>We process your data strictly on legitimate grounds, including:</p>
               <ul className="list-disc pl-6 space-y-1.5 text-gray-600">
-                <li>Enrolling you in certified programs (e.g. CFMS®, CMMS®, COMS®, Labor Law Lectures).</li>
+                <li>Enrolling you in certified programs (e.g. CFMS®, CMMS®, COMS®, CHMS™, Labor Law Lectures).</li>
                 <li>Administering secure, proctored examinations and issuing verified digital credentials.</li>
                 <li>Verifying authenticity of issued credentials via public verification search.</li>
                 <li>Fulfilling compliance obligations mandated by the National Privacy Commission and relevant regulatory authorities.</li>
@@ -163,8 +163,8 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <div className="flex items-center gap-2 text-emerald-800">
                   <Mail className="h-4 w-4 shrink-0" />
-                  <a href="mailto:info@cpaceph.com" className="hover:underline">
-                    info@cpaceph.com
+                  <a href="mailto:datasecurity@cpaceph.com" className="hover:underline">
+                    datasecurity@cpaceph.com
                   </a>
                 </div>
                 <div className="flex items-center gap-2 text-emerald-800">

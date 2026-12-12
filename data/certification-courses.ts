@@ -36,6 +36,7 @@ export interface CertificationCourse {
     passingMark: string
     validity: string
     authorization: string
+    googleFormUrl?: string
   }
   coverageTopics: string[]
   processSteps: {
@@ -46,6 +47,8 @@ export interface CertificationCourse {
   investment: string
   submissionEmail: string
   registerUrl: string
+  embedFormUrl?: string
+  externalFormUrl?: string
   brochureUrl?: string
   qualificationCategories: QualificationCategory[]
   faqs: CertificationFaq[]
@@ -145,7 +148,10 @@ export const certificationCourses: CertificationCourse[] = [
     ],
     investment: "Php 1,680.00",
     submissionEmail: "cfms@cpaceph.com",
-    registerUrl: "https://bit.ly/cfmsbycpace",
+    registerUrl: "/services/professional-certification/cfms/register",
+    embedFormUrl:
+      "https://docs.google.com/forms/d/e/1FAIpQLSfmOq4M7uZHqQWICVLQMR_JC2DZnJIDhGBc1LECVEMOZqYZ4A/viewform",
+    externalFormUrl: "https://bit.ly/cfmsbycpace",
     brochureUrl: "https://bit.ly/cfmsinfosheet",
     qualificationCategories: [
       {
@@ -291,7 +297,10 @@ export const certificationCourses: CertificationCourse[] = [
     ],
     investment: "Php 1,680.00",
     submissionEmail: "cmms@cpaceph.com",
-    registerUrl: "https://bit.ly/cmmsbycpace",
+    registerUrl: "/services/professional-certification/cmms/register",
+    embedFormUrl:
+      "https://docs.google.com/forms/d/e/1FAIpQLScIDteZMgEAHs5lkqjSJ_Z67ZC9d32dWxe0WNYS3PLAFuvqSg/viewform",
+    externalFormUrl: "https://bit.ly/cmmsbycpace",
     brochureUrl: "https://bit.ly/cmmsinfosheet",
     qualificationCategories: [
       {
@@ -435,7 +444,10 @@ export const certificationCourses: CertificationCourse[] = [
     ],
     investment: "Php 1,680.00",
     submissionEmail: "coms@cpaceph.com",
-    registerUrl: "https://bit.ly/comsbycpace",
+    registerUrl: "/services/professional-certification/coms/register",
+    embedFormUrl:
+      "https://docs.google.com/forms/d/e/1FAIpQLSdFJju0lOhsCJZ0d6biHfT-CcsmNv0sx8DEZoT2T1wCnVh_OA/viewform",
+    externalFormUrl: "https://bit.ly/comsbycpace",
     brochureUrl: "https://bit.ly/comsinfosheet",
     qualificationCategories: [
       {
@@ -505,10 +517,10 @@ export const certificationCourses: CertificationCourse[] = [
     heroSubtitle:
       "Elevate your expertise in guest relations, service excellence, and hospitality operations with the CHMS™ credential — designed for professionals seeking to enhance guest satisfaction, operational efficiency, and leadership in the hospitality and tourism industry.",
     badgeImage: "/assets/badges/chms-badge.png",
-    gradient: "from-emerald-800 to-green-950",
-    lightBg: "bg-emerald-50",
-    lightText: "text-emerald-800",
-    lightBorder: "border-emerald-200",
+    gradient: "from-orange-500 to-amber-600",
+    lightBg: "bg-orange-50",
+    lightText: "text-orange-700",
+    lightBorder: "border-orange-200",
     formats: "Online, In-person, Hybrid",
     highlights: [
       "Hospitality Operations and Guest Experience",
@@ -574,7 +586,10 @@ export const certificationCourses: CertificationCourse[] = [
     ],
     investment: "Php 1,980.00",
     submissionEmail: "chms@cpaceph.com",
-    registerUrl: "https://bit.ly/chmsbycpace",
+    registerUrl: "/services/professional-certification/chms/register",
+    embedFormUrl:
+      "https://docs.google.com/forms/d/e/1FAIpQLScjI-gBOwQuewWDMJcs0Z5MF2lPnJhGt9bOKS3JCgR3Rg741Q/viewform?embedded=true",
+    externalFormUrl: "https://bit.ly/chmsbycpace",
     brochureUrl: "https://bit.ly/chmsinfosheet",
     qualificationCategories: [
       {
@@ -644,7 +659,7 @@ export const certificationCourses: CertificationCourse[] = [
       "Deepen your expertise in Philippine labor relations, statutory standards, and HR compliance through CPACE's specialized Labor Law Lecture. An intensive online review program designed to thoroughly prepare candidates for the CHRA® assessment and practical employment practice.",
     heroSubtitle:
       "Master the Philippine Labor Code, statutory benefits, employee discipline due process, and labor relations through CPACE Philippines' intensive online review lecture — built for CHRA® examinees and practicing HR professionals.",
-    badgeImage: "/assets/badges/lll-badge.png",
+    badgeImage: "",
     gradient: "from-emerald-700 to-green-900",
     lightBg: "bg-emerald-50",
     lightText: "text-emerald-800",
@@ -718,7 +733,10 @@ export const certificationCourses: CertificationCourse[] = [
     ],
     investment: "Php 500.00",
     submissionEmail: "lectures@cpaceph.com",
-    registerUrl: "https://bit.ly/chraonlinereview",
+    registerUrl: "/services/professional-certification/labor-law-lecture/register",
+    embedFormUrl:
+      "https://docs.google.com/forms/d/e/1FAIpQLSeCkcMdnAEQqvQXd75mCOKad0t_ZzdDOfFhoYcyR-U_uvRksA/viewform",
+    externalFormUrl: "https://bit.ly/chraonlinereview",
     qualificationCategories: [
       {
         code: "Category A",
@@ -764,7 +782,7 @@ export const certificationCourses: CertificationCourse[] = [
       {
         question: "How do I register for the next batch?",
         answer:
-          "Click the Register button to open https://bit.ly/chraonlinereview and select the upcoming Labor Law Lecture schedule, or message our team at lectures@cpaceph.com for institutional group bookings.",
+          "Click the Register button to complete the online registration form and select the upcoming Labor Law Lecture schedule, or message our team at lectures@cpaceph.com for institutional group bookings.",
       },
     ],
   },

@@ -60,6 +60,27 @@ function formatTrademarkText(text: string) {
   ))
 }
 
+const LIGHT_BG_HOVER_CLASSES: Record<string, string> = {
+  "bg-emerald-50": "hover:bg-emerald-50",
+  "bg-teal-50": "hover:bg-teal-50",
+  "bg-blue-50": "hover:bg-blue-50",
+  "bg-violet-50": "hover:bg-violet-50",
+  "bg-purple-50": "hover:bg-purple-50",
+  "bg-orange-50": "hover:bg-orange-50",
+  "bg-amber-50": "hover:bg-amber-50",
+}
+
+const GROUP_HOVER_TEXT_CLASSES: Record<string, string> = {
+  "text-emerald-700": "group-hover:text-emerald-700",
+  "text-emerald-800": "group-hover:text-emerald-800",
+  "text-teal-700": "group-hover:text-teal-700",
+  "text-blue-700": "group-hover:text-blue-700",
+  "text-violet-700": "group-hover:text-violet-700",
+  "text-purple-700": "group-hover:text-purple-700",
+  "text-orange-700": "group-hover:text-orange-600",
+  "text-amber-700": "group-hover:text-amber-600",
+}
+
 export function ProfessionalCertifications() {
   const { data: session } = useSession()
   const isAdmin = session?.user?.role === "ADMIN"
@@ -250,27 +271,42 @@ export function ProfessionalCertifications() {
                 key={cert.slug}
                 className="group relative bg-white rounded-3xl shadow-lg border border-gray-100/80 overflow-hidden hover:shadow-2xl transition-all duration-300"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
-                  {/* Left: Badge Logo */}
+                {!cert.badgeImage && (
                   <div
-                    className={`lg:col-span-3 bg-gradient-to-br ${cert.gradient} p-8 lg:p-10 flex flex-col items-center justify-center text-center text-white space-y-4`}
-                  >
-                    <Link
-                      href={`/services/professional-certification/${cert.slug}`}
-                      className="relative w-40 h-40 lg:w-48 lg:h-48 group-hover:scale-110 transition-transform duration-300 drop-shadow-lg block"
-                    >
-                      <Image
-                        src={cert.badgeImage}
-                        alt={`${cert.acronym} Badge`}
-                        fill
-                        className="object-contain"
-                        sizes="(max-width: 1024px) 160px, 192px"
-                      />
-                    </Link>
-                  </div>
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 left-0 w-2 bg-gradient-to-b ${cert.gradient}`}
+                  />
+                )}
 
-                  {/* Right: Details */}
-                  <div className="lg:col-span-9 p-8 lg:p-10 space-y-6">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
+                  {/* Left: Badge Logo (only rendered when a badge image exists) */}
+                  {cert.badgeImage && (
+                    <div
+                      className={`lg:col-span-3 bg-gradient-to-br ${cert.gradient} p-8 lg:p-10 flex flex-col items-center justify-center text-center text-white space-y-4`}
+                    >
+                      <Link
+                        href={`/services/professional-certification/${cert.slug}`}
+                        className="relative w-40 h-40 lg:w-48 lg:h-48 group-hover:scale-110 transition-transform duration-300 drop-shadow-lg block"
+                      >
+                        <Image
+                          src={cert.badgeImage}
+                          alt={`${cert.acronym} Badge`}
+                          fill
+                          className="object-contain"
+                          sizes="(max-width: 1024px) 160px, 192px"
+                        />
+                      </Link>
+                    </div>
+                  )}
+
+                  {/* Right: Details (expands to full width when no badge image is set) */}
+                  <div
+                    className={`${
+                      cert.badgeImage
+                        ? "lg:col-span-9 p-8 lg:p-10"
+                        : "lg:col-span-12 p-8 pl-10 lg:p-10 lg:pl-12"
+                    } space-y-6`}
+                  >
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-2.5">
@@ -278,16 +314,14 @@ export function ProfessionalCertifications() {
                             {cert.category}
                           </span>
                         </div>
-                        <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                        <span className={`inline-flex items-center rounded-full border ${cert.lightBorder} ${cert.lightBg} px-2.5 py-0.5 text-xs font-semibold ${cert.lightText}`}>
                           {cert.formats}
                         </span>
                       </div>
                       <Link href={`/services/professional-certification/${cert.slug}`}>
-                        <h4 className="text-2xl font-bold text-gray-900 group-hover:text-emerald-700 transition-colors duration-200">
+                        <h4 className={`text-2xl font-bold text-gray-900 ${GROUP_HOVER_TEXT_CLASSES[cert.lightText] || "group-hover:text-emerald-700"} transition-colors duration-200`}>
                           {formatTrademarkText(
-                            cert.acronym === "LLL"
-                              ? `${cert.fullName} ${cert.parenthesizedAcronym}`
-                              : `${cert.fullName} ${cert.parenthesizedAcronym}`
+                            `${cert.fullName} ${cert.parenthesizedAcronym}`
                           )}
                         </h4>
                       </Link>
@@ -327,12 +361,13 @@ export function ProfessionalCertifications() {
 
                       <Link
                         href={cert.registerUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        {...(cert.registerUrl.startsWith("/")
+                          ? {}
+                          : { target: "_blank", rel: "noopener noreferrer" })}
                       >
                         <Button
                           variant="outline"
-                          className={`${cert.lightBorder} ${cert.lightText} hover:${cert.lightBg} font-semibold px-6 py-2.5 transition-all duration-200`}
+                          className={`${cert.lightBorder} ${cert.lightText} ${LIGHT_BG_HOVER_CLASSES[cert.lightBg] || "hover:bg-emerald-50"} font-semibold px-6 py-2.5 transition-all duration-200`}
                         >
                           Register Online
                         </Button>

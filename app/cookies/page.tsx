@@ -146,8 +146,8 @@ export default function CookiePolicyPage() {
               <p>
                 We may periodically update this Cookie Policy to reflect changes in legal requirements or
                 portal enhancements. For any questions, please contact{" "}
-                <a href="mailto:info@cpaceph.com" className="text-emerald-600 font-medium hover:underline">
-                  info@cpaceph.com
+                <a href="mailto:datasecurity@cpaceph.com" className="text-emerald-600 font-medium hover:underline">
+                  datasecurity@cpaceph.com
                 </a>
                 .
               </p>

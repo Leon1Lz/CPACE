@@ -103,7 +103,10 @@ export async function POST(request: NextRequest) {
         category,
         shortDescription: String(body.shortDescription || "").trim(),
         heroSubtitle: String(body.heroSubtitle || body.shortDescription || "").trim(),
-        badgeImage: String(body.badgeImage || "/assets/badges/cfms-badge.png").trim(),
+        badgeImage:
+          body.badgeImage !== undefined
+            ? String(body.badgeImage).trim()
+            : "/assets/badges/cfms-badge.png",
         gradient: String(body.gradient || "from-emerald-600 to-teal-700").trim(),
         lightBg: String(body.lightBg || "bg-emerald-50").trim(),
         lightText: String(body.lightText || "text-emerald-700").trim(),
