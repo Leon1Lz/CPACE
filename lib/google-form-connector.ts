@@ -12,6 +12,7 @@ export interface GoogleFormFieldItem {
   id: string
   title: string
   description: string | null
+  descriptionHtml?: string | null
   type: GoogleFormItemType
   entryId?: string
   required: boolean
@@ -22,6 +23,7 @@ export interface GoogleFormSection {
   index: number
   title: string
   description: string | null
+  descriptionHtml?: string | null
   items: GoogleFormFieldItem[]
 }
 
@@ -83,6 +85,175 @@ function decodeHtmlEntities(input: string): string {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&")
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+}
+
+function normalizeDisplayTrademarks(text: string): string {
+  return text
+    .replace(/\(CFMS\)™/g, "(CFMS)®")
+    .replace(/CFMS™/g, "CFMS®")
+    .replace(/\(CMMS\)™/g, "(CMMS)®")
+    .replace(/CMMS™/g, "CMMS®")
+    .replace(/\(COMS\)™/g, "(COMS)®")
+    .replace(/COMS™/g, "COMS®")
+    .replace(/CHRA™/g, "CHRA®")
+}
+
+/**
+ * Converts Google Forms' rich description HTML (e.g. data[1][24][1] or item[12][1])
+ * or plain text fallback into clean, strictly sanitized semantic HTML (<p>, <br />,
+ * <strong>, <em>, <u>, <ul>, <ol>, <li>, <a href="https://...">).
+ */
+export function sanitizeGoogleFormRichHtml(
+  rawHtml?: string | null,
+  fallbackPlainText?: string | null
+): string | null {
+  const trimmedRaw = typeof rawHtml === "string" ? rawHtml.trim() : ""
+  const trimmedPlain =
+    typeof fallbackPlainText === "string" ? fallbackPlainText.trim() : ""
+
+  if (!trimmedRaw && !trimmedPlain) return null
+
+  if (!trimmedRaw) {
+    const normalized = normalizeDisplayTrademarks(trimmedPlain)
+    const paragraphs = normalized
+      .split(/\n{2,}/)
+      .map(block => block.trim())
+      .filter(Boolean)
+      .map(block => `<p>${escapeHtml(block).replace(/\n/g, "<br />")}</p>`)
+    return linkifyOutsideAnchors(paragraphs.join(""))
+  }
+
+  let html = trimmedRaw
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/\u00a0/g, " ")
+    .replace(/&nbsp;/gi, " ")
+
+  // Convert Google Forms inline styled spans into semantic tags before unwrapping spans
+  let prev = ""
+  while (prev !== html) {
+    prev = html
+    html = html
+      .replace(
+        /<span\b[^>]*style="[^"]*font-weight\s*:\s*(?:700|800|900|bold)[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
+        "<strong>$1</strong>"
+      )
+      .replace(
+        /<span\b[^>]*style="[^"]*font-style\s*:\s*italic[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
+        "<em>$1</em>"
+      )
+      .replace(
+        /<span\b[^>]*style="[^"]*text-decoration[^"]*underline[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
+        "<u>$1</u>"
+      )
+  }
+
+  // Unwrap remaining neutral spans and normalize divs to paragraphs
+  html = html
+    .replace(/<\/?span\b[^>]*>/gi, "")
+    .replace(/<div\b[^>]*>/gi, "<p>")
+    .replace(/<\/div>/gi, "</p>")
+
+  // Strictly sanitize HTML tags using an explicit allowlist
+  const allowedSimpleTags = new Set([
+    "p",
+    "b",
+    "strong",
+    "i",
+    "em",
+    "u",
+    "ul",
+    "ol",
+    "li",
+  ])
+
+  let openSafeAnchors = 0
+  html = html.replace(/<\/?([a-zA-Z0-9]+)\b([^>]*)>/g, (_full, rawTag, rawAttrs) => {
+    const tag = String(rawTag).toLowerCase()
+    const isClosing = _full.startsWith("</")
+
+    if (tag === "br") {
+      return isClosing ? "" : "<br />"
+    }
+
+    if (allowedSimpleTags.has(tag)) {
+      const normalizedTag = tag === "b" ? "strong" : tag === "i" ? "em" : tag
+      return isClosing ? `</${normalizedTag}>` : `<${normalizedTag}>`
+    }
+
+    if (tag === "a") {
+      if (isClosing) {
+        if (openSafeAnchors > 0) {
+          openSafeAnchors--
+          return "</a>"
+        }
+        return ""
+      }
+      const hrefMatch =
+        String(rawAttrs).match(/\bhref\s*=\s*"([^"]+)"/i) ||
+        String(rawAttrs).match(/\bhref\s*=\s*'([^']+)'/i)
+      const rawHref = hrefMatch ? decodeHtmlEntities(hrefMatch[1]).trim() : ""
+      if (/^(https?:\/\/|mailto:)/i.test(rawHref)) {
+        openSafeAnchors++
+        const safeHref = escapeHtml(rawHref)
+        return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">`
+      }
+      return ""
+    }
+
+    return ""
+  })
+
+  html = normalizeDisplayTrademarks(html)
+
+  // Wrap plain text without <p> blocks in <p>...</p>
+  if (!/<p>/i.test(html)) {
+    html = `<p>${html}</p>`
+  }
+
+  // Tidy trailing <br /> inside paragraphs and drop empty paragraphs
+  html = html
+    .replace(/(?:<br \/>\s*)+<\/p>/gi, "</p>")
+    .replace(/<p>\s*(?:<br \/>\s*)*<\/p>/gi, "")
+    .trim()
+
+  return linkifyOutsideAnchors(html) || null
+}
+
+function linkifyOutsideAnchors(html: string): string {
+  // Split around existing <a ...>...</a> blocks so we never double-wrap links
+  const parts = html.split(/(<a\b[^>]*>[\s\S]*?<\/a>)/gi)
+  return parts
+    .map(part => {
+      if (/^<a\b/i.test(part)) return part
+      // Split around HTML tags so we only linkify text nodes
+      return part
+        .split(/(<[^>]+>)/g)
+        .map(token => {
+          if (token.startsWith("<")) return token
+          return token.replace(
+            /\b((?:https?:\/\/|bit\.ly\/)[^\s<)]+)/gi,
+            match => {
+              const cleanUrl = match.replace(/[.,;:!?]+$/, "")
+              const trailing = match.slice(cleanUrl.length)
+              const href = /^https?:\/\//i.test(cleanUrl)
+                ? cleanUrl
+                : `https://${cleanUrl}`
+              return `<a href="${href}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>${trailing}`
+            }
+          )
+        })
+        .join("")
+    })
+    .join("")
 }
 
 export function normalizeGoogleViewformUrl(rawUrl?: string): string | null {
@@ -216,6 +387,13 @@ export function parseGoogleFormHtml(
   const data = JSON.parse(match[1])
   const formTitle = String(data?.[1]?.[8] || "Online Registration")
   const formDescription = data?.[1]?.[0] ? String(data[1][0]) : null
+  const formDescriptionRichRaw = data?.[1]?.[24]?.[1]
+    ? String(data[1][24][1])
+    : null
+  const formDescriptionHtml = sanitizeGoogleFormRichHtml(
+    formDescriptionRichRaw,
+    formDescription
+  )
   const confirmationMessage = String(
     data?.[1]?.[2]?.[0] ||
       "Thank you for completing your registration with CPACE Philippines. Please check your email inbox (and spam/junk folder) for your confirmation and payment instructions."
@@ -244,6 +422,7 @@ export function parseGoogleFormHtml(
       index: 0,
       title: formTitle,
       description: formDescription,
+      descriptionHtml: formDescriptionHtml,
       items: [],
     },
   ]
@@ -253,6 +432,8 @@ export function parseGoogleFormHtml(
     const itemId = String(raw[0] ?? "")
     const title = String(raw[1] ?? "").trim()
     const description = raw[2] ? String(raw[2]).trim() : null
+    const richDescRaw = raw[12]?.[1] ? String(raw[12][1]) : null
+    const descriptionHtml = sanitizeGoogleFormRichHtml(richDescRaw, description)
     const typeCode = Number(raw[3])
 
     if (typeCode === 8) {
@@ -260,6 +441,7 @@ export function parseGoogleFormHtml(
         index: sections.length,
         title: title || `Section ${sections.length + 1}`,
         description,
+        descriptionHtml,
         items: [],
       })
       continue
@@ -275,6 +457,7 @@ export function parseGoogleFormHtml(
         id: itemId,
         title,
         description,
+        descriptionHtml,
         type: "info",
         required: false,
       })
@@ -303,6 +486,7 @@ export function parseGoogleFormHtml(
       id: itemId,
       title,
       description,
+      descriptionHtml,
       type: mappedType,
       entryId,
       required,

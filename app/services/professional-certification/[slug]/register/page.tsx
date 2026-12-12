@@ -902,18 +902,33 @@ export default function CertificationRegistrationFormPage({
                 )}
 
                 <div className="p-6 sm:p-10 space-y-7">
-                  {/* Section Heading */}
+                  {/* Section Heading & Formatted Program Overview */}
                   {activeSection && (
-                    <div className="border-b border-slate-100 pb-5 space-y-1.5">
+                    <div className="border-b border-slate-100 pb-6 space-y-4">
                       <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                         {formatTrademarkText(normalizeDisplayHeading(activeSection.title))}
                       </h2>
-                      {activeSection.description && (
-                        <p className="text-sm text-slate-600">
+                      {activeSection.descriptionHtml ? (
+                        <div
+                          className={`rounded-2xl bg-slate-50/80 border border-slate-200/80 p-5 sm:p-6 space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed [&_p]:leading-relaxed [&_strong]:font-bold [&_strong]:text-slate-900 [&_b]:font-bold [&_b]:text-slate-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_a]:font-semibold [&_a]:underline ${
+                            course.gradient.includes("orange")
+                              ? "[&_a]:text-orange-700"
+                              : course.gradient.includes("blue")
+                                ? "[&_a]:text-blue-700"
+                                : course.gradient.includes("violet")
+                                  ? "[&_a]:text-violet-700"
+                                  : "[&_a]:text-emerald-700"
+                          }`}
+                          dangerouslySetInnerHTML={{
+                            __html: activeSection.descriptionHtml,
+                          }}
+                        />
+                      ) : activeSection.description ? (
+                        <div className="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-5 sm:p-6 text-sm sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-line">
                           {activeSection.description}
-                        </p>
-                      )}
-                      <p className="text-xs text-slate-400">
+                        </div>
+                      ) : null}
+                      <p className="text-xs text-slate-500 pt-1">
                         Fields marked with <span className="text-rose-600 font-bold">*</span> are required.
                       </p>
                     </div>
@@ -967,11 +982,18 @@ export default function CertificationRegistrationFormPage({
                                 <ShieldCheck className={`w-5 h-5 shrink-0 ${theme.iconText}`} />
                                 <h3>{item.title}</h3>
                               </div>
-                              {item.description && (
+                              {item.descriptionHtml ? (
+                                <div
+                                  className="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed [&_p]:leading-relaxed [&_strong]:font-bold [&_strong]:text-slate-900 [&_a]:underline [&_a]:font-semibold"
+                                  dangerouslySetInnerHTML={{
+                                    __html: item.descriptionHtml,
+                                  }}
+                                />
+                              ) : item.description ? (
                                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                                   {item.description}
                                 </p>
-                              )}
+                              ) : null}
                             </div>
                           )
                         }

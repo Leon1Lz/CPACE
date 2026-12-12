@@ -3,6 +3,7 @@ import {
   normalizeGoogleViewformUrl,
   parseGoogleFormHtml,
   resolveProgramGoogleFormUrls,
+  sanitizeGoogleFormRichHtml,
 } from "@/lib/google-form-connector"
 
 describe("google-form-connector", () => {
@@ -87,5 +88,25 @@ describe("google-form-connector", () => {
     expect(parsed.sections[1].items).toHaveLength(2)
     expect(parsed.sections[1].items[0].type).toBe("dropdown")
     expect(parsed.sections[1].items[1].entryId).toBe("26531910")
+  })
+
+  it("preserves bold paragraphs, line breaks, and links while stripping unsafe HTML", () => {
+    const rawRichHtml =
+      '<p dir="ltr"><span style="font-weight:700">Welcome to CFMS</span>®<span style="font-weight:700"> Online Registration!</span></p>' +
+      '<p><span>Examinees obtain their CFMS</span><span>™</span><span> designation.</span></p>' +
+      '<p><b>WHO ARE QUALIFIED?</b></p>' +
+      '<p><b>Category A</b> - Graduates of Finance.<br><br><b>DATE OF EXAMINATION:</b><br>January 16, 2027</p>' +
+      '<p>https://bit.ly/cfmsinfosheet</p>' +
+      '<script>alert(1)</script><a href="javascript:alert(1)">bad</a>'
+
+    const sanitized = sanitizeGoogleFormRichHtml(rawRichHtml)
+    expect(sanitized).toContain("<p><strong>Welcome to CFMS</strong>®<strong> Online Registration!</strong></p>")
+    expect(sanitized).toContain("CFMS® designation.")
+    expect(sanitized).toContain("<p><strong>WHO ARE QUALIFIED?</strong></p>")
+    expect(sanitized).toContain("<strong>Category A</strong>")
+    expect(sanitized).toContain("<br /><br /><strong>DATE OF EXAMINATION:</strong><br />January 16, 2027")
+    expect(sanitized).toContain('<a href="https://bit.ly/cfmsinfosheet" target="_blank" rel="noopener noreferrer">https://bit.ly/cfmsinfosheet</a>')
+    expect(sanitized).not.toContain("<script")
+    expect(sanitized).not.toContain("javascript:")
   })
 })
